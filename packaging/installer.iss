@@ -14,6 +14,7 @@ UninstallDisplayIcon={app}\AeroLAB.exe
 SetupIconFile=..\assets\aerolab.ico
 Compression=lzma2
 SolidCompression=yes
+ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 DisableDirPage=no
 AllowNoIcons=yes
@@ -31,6 +32,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\dist\AeroLAB\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\*"
 
 [Icons]
 Name: "{group}\AeroLAB"; Filename: "{app}\AeroLAB.exe"

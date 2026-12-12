@@ -189,3 +189,14 @@ class TestHfAndGpuAndOpenModels:
             probed = client.post("/api/v1/gpu/probe", params={"session": "demo-gpu-l4"}).json()
             assert probed["gpu_name"] == "NVIDIA L4"
             assert probed["vram_total_mib"] == 23034
+
+    def test_resolve_colab_executable_frozen_and_embedded(self, monkeypatch) -> None:
+        from app.core.cli_runner import resolve_colab_executable
+
+        # Embedded in current venv / module should resolve cleanly without external PATH
+        cmd = resolve_colab_executable()
+        assert len(cmd) >= 1
+
+        # Frozen PyInstaller binary dispatches to [sys.executable, "--colab-cli"]
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        assert resolve_colab_executable() == [sys.executable, "--colab-cli"]

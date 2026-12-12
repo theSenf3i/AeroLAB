@@ -32,10 +32,7 @@ Languages / Idiomas: [English](#english) | [Portugues (PT-BR)](#portugues-pt-br)
 2. Download **`AeroLAB-Installer-v1.0.0.exe`** (or `AeroLAB-portable-win64-v1.0.0.zip` if you prefer portable).
 3. Run `AeroLAB-Installer-v1.0.0.exe` and choose the installation folder you want.
 4. Launch **AeroLAB** from the Start Menu or Desktop shortcut (a **Demo Mode** shortcut is also included).
-5. To connect a real Google Colab account, install the official CLI once:
-   ```powershell
-   uv tool install google-colab-cli
-   ```
+5. `google-colab-cli` is already bundled inside the installer — no Python, `uv`, or extra CLI setup required.
 
 #### Option 2: Run from Source
 ```powershell
@@ -90,10 +87,7 @@ Zero modelos pre-instalados. Zero contas ou tokens embarcados.
 2. Baixe o **`AeroLAB-Installer-v1.0.0.exe`** (ou o pacote portatil `AeroLAB-portable-win64-v1.0.0.zip`).
 3. Execute o instalador e escolha a pasta onde deseja instalar o programa.
 4. Abra o **AeroLAB** pelo Menu Iniciar ou atalho da Area de Trabalho (tambem instala o atalho de **Demo Mode**).
-5. Para usar com uma conta Google real, tenha o `google-colab-cli` instalado:
-   ```powershell
-   uv tool install google-colab-cli
-   ```
+5. O `google-colab-cli` ja vem embutido dentro do instalador — nao precisa instalar Python, `uv` nem nenhuma CLI por fora.
 
 #### Opcao 2: Rodar pelo Codigo-Fonte
 ```powershell

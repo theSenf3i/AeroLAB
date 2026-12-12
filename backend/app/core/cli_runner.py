@@ -1,8 +1,11 @@
+import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.core.stream_parser import ANSI_RE
 
@@ -15,14 +18,40 @@ class CommandResult:
 
 
 def resolve_colab_executable() -> list[str]:
-    """Resolve the installed `colab` CLI binary cleanly on Windows."""
+    """Resolve the embedded or installed `google-colab-cli` executable cleanly on Windows."""
+    # 1. Packaged AeroLAB.exe dispatches directly to embedded colab_cli
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--colab-cli"]
+
+    # 2. Same virtualenv Scripts/colab(.exe) installed via pyproject.toml
+    venv_bin = Path(sys.executable).resolve().parent
+    for name in ("colab.exe", "colab"):
+        candidate = venv_bin / name
+        if candidate.is_file():
+            return [str(candidate)]
+
+    # 3. Embedded Python module fallback when running from source
+    if importlib.util.find_spec("colab_cli") is not None:
+        return [
+            sys.executable,
+            "-c",
+            "import sys; from colab_cli.cli import main; sys.argv=['colab']+sys.argv[1:]; raise SystemExit(main())",
+        ]
+
+    # 4. External system / uv tool fallbacks
     exe = shutil.which("colab")
     if exe:
         return [exe]
-    fallback = os.path.expanduser(r"~\.local\bin\colab.exe")
-    if os.path.isfile(fallback):
-        return [fallback]
-    raise FileNotFoundError("Executavel 'colab' nao encontrado no PATH nem em ~\\.local\\bin\\colab.exe.")
+    for fallback in (
+        Path.home() / ".local" / "bin" / "colab.exe",
+        Path(os.environ.get("APPDATA", "")) / "uv" / "tools" / "google-colab-cli" / "Scripts" / "colab.exe",
+    ):
+        if fallback.is_file():
+            return [str(fallback)]
+
+    raise FileNotFoundError(
+        "google-colab-cli nao encontrado. Reinstale o AeroLAB ou execute: uv tool install google-colab-cli"
+    )
 
 
 def build_cli_env() -> dict[str, str]:

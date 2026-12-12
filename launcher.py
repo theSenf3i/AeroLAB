@@ -12,6 +12,13 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
+# Fast-path embedded `google-colab-cli` dispatch (used by AeroLAB.exe subprocesses)
+if len(sys.argv) >= 2 and sys.argv[1] == "--colab-cli":
+    sys.argv = ["colab", *sys.argv[2:]]
+    from colab_cli.cli import main as _colab_cli_main
+
+    raise SystemExit(_colab_cli_main())
+
 ROOT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = ROOT_DIR / "backend"
 if str(BACKEND_DIR) not in sys.path:

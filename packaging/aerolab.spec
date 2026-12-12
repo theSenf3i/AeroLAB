@@ -1,15 +1,29 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
+from PyInstaller.utils.hooks import collect_all, copy_metadata
 
 ROOT = Path(SPECPATH).resolve().parent
+
+colab_datas, colab_binaries, colab_hidden = collect_all("colab_cli")
+keyring_datas, keyring_binaries, keyring_hidden = collect_all("keyring")
+rich_datas, rich_binaries, rich_hidden = collect_all("rich")
 
 a = Analysis(
     [str(ROOT / "launcher.py")],
     pathex=[str(ROOT / "backend")],
-    binaries=[],
+    binaries=[
+        *colab_binaries,
+        *keyring_binaries,
+        *rich_binaries,
+    ],
     datas=[
         (str(ROOT / "frontend" / "dist"), "frontend/dist"),
         (str(ROOT / "assets" / "aerolab.ico"), "assets"),
+        *colab_datas,
+        *keyring_datas,
+        *rich_datas,
+        *copy_metadata("google-colab-cli"),
+        *copy_metadata("keyring"),
     ],
     hiddenimports=[
         "uvicorn.logging",
@@ -21,11 +35,14 @@ a = Analysis(
         "uvicorn.lifespan",
         "uvicorn.lifespan.on",
         "app.main",
+        *colab_hidden,
+        *keyring_hidden,
+        *rich_hidden,
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=["pytest", "_pytest", "unittest", "doctest"],
     noarchive=False,
 )
 
@@ -40,7 +57,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     console=False,
     icon=str(ROOT / "assets" / "aerolab.ico"),
 )
@@ -50,7 +67,7 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     name="AeroLAB",
 )
