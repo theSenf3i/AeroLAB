@@ -1,0 +1,77 @@
+:root {
+  /* Fonts */
+  --font-ui: "Segoe UI Variable", "Segoe UI", "Frutiger", "Calibri", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+
+  /* Sky, Aurora & Glass Palette */
+  --sky-deep: #0a78d1;
+  --sky-mid: #2db4f5;
+  --sky-pale: #b4ecff;
+  --aqua-top: #92ebff;
+  --aqua-mid: #28b6f6;
+  --aqua-base: #1084d0;
+  --emerald-top: #92ef68;
+  --emerald-mid: #47c627;
+  --emerald-base: #1f9216;
+  --amber-top: #ffe285;
+  --amber-base: #df8506;
+  --crimson-top: #f79b9b;
+  --crimson-base: #c62424;
+
+  /* Surfaces */
+  --aero-glass-bg: rgba(232, 246, 255, 0.64);
+  --aero-glass-topbar: rgba(240, 250, 255, 0.72);
+  --aero-pane-bg: rgba(251, 254, 255, 0.94);
+  --aero-gadget-bg: rgba(246, 251, 255, 0.9);
+  --aero-border-outer: rgba(9, 46, 77, 0.34);
+  --aero-border-soft: rgba(14, 72, 118, 0.2);
+  --aero-border-inner: rgba(255, 255, 255, 0.84);
+
+  /* High-contrast Text */
+  --text-primary: #0f2030;
+  --text-secondary: #355168;
+  --text-muted: #526d84;
+  --text-on-gel: #ffffff;
+
+  /* Geometry (intentionally varied, never all-pill) */
+  --radius-window: 12px;
+  --radius-gadget: 10px;
+  --radius-input: 8px;
+  --radius-btn: 7px;
+  --radius-pill: 9999px;
+
+  /* Depth & Shadows */
+  --shadow-window: 0 20px 54px rgba(4, 42, 78, 0.32), 0 4px 12px rgba(4, 42, 78, 0.16);
+  --shadow-gadget: 0 4px 14px rgba(10, 58, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-gel: 0 2px 5px rgba(8, 52, 92, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+  --shadow-gel-hover: 0 0 14px rgba(45, 180, 245, 0.45), 0 3px 8px rgba(8, 52, 92, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  /* Motion */
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid #0459a8;
+  outline-offset: 2px;
+}
