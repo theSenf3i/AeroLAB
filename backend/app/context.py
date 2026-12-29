@@ -37,7 +37,7 @@ def build_context(config: AppConfig | None = None) -> AppContext:
     cfg.ensure_dirs()
     runner: CliRunner = DemoCliRunner() if cfg.demo_mode else CliRunner()
     logs = LogStreamService()
-    colab = ColabService(cfg, runner)
+    colab = ColabService(cfg, runner, logs=logs)
     auth_flow = AuthFlowService(runner)
     images = ImageService(cfg, colab)
     hf = HfSettingsService(cfg, logs=logs)

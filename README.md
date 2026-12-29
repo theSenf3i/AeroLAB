@@ -29,8 +29,8 @@ Languages / Idiomas: [English](#english) | [Portugues (PT-BR)](#portugues-pt-br)
 
 #### Option 1: Windows Installer (Recommended)
 1. Open the [Releases](https://github.com/theSenf3i/AeroLAB/releases) page.
-2. Download **`AeroLAB-Installer-v1.0.0.exe`** (or `AeroLAB-portable-win64-v1.0.0.zip` if you prefer portable).
-3. Run `AeroLAB-Installer-v1.0.0.exe` and choose the installation folder you want.
+2. Download **`AeroLAB-Installer-v1.0.2.exe`** (or `AeroLAB-portable-win64-v1.0.2.zip` if you prefer portable).
+3. Run `AeroLAB-Installer-v1.0.2.exe` and choose the installation folder you want.
 4. Launch **AeroLAB** from the Start Menu or Desktop shortcut (a **Demo Mode** shortcut is also included).
 5. `google-colab-cli` is already bundled inside the installer — no Python, `uv`, or extra CLI setup required.
 
@@ -84,7 +84,7 @@ Zero modelos pre-instalados. Zero contas ou tokens embarcados.
 
 #### Opcao 1: Instalador Padrao do Windows (Recomendado)
 1. Acesse a pagina de [Releases](https://github.com/theSenf3i/AeroLAB/releases).
-2. Baixe o **`AeroLAB-Installer-v1.0.0.exe`** (ou o pacote portatil `AeroLAB-portable-win64-v1.0.0.zip`).
+2. Baixe o **`AeroLAB-Installer-v1.0.2.exe`** (ou o pacote portatil `AeroLAB-portable-win64-v1.0.2.zip`).
 3. Execute o instalador e escolha a pasta onde deseja instalar o programa.
 4. Abra o **AeroLAB** pelo Menu Iniciar ou atalho da Area de Trabalho (tambem instala o atalho de **Demo Mode**).
 5. O `google-colab-cli` ja vem embutido dentro do instalador — nao precisa instalar Python, `uv` nem nenhuma CLI por fora.

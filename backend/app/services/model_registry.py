@@ -23,6 +23,9 @@ from app.services.log_service import LogStreamService
 MANIFEST_SUFFIX = ".colab-model.json"
 _SLUG_RE = re.compile(r"[^a-z0-9._-]+")
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+_WINDOWS_RESERVED = frozenset(
+    {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+)
 
 
 def _now_iso() -> str:
@@ -33,6 +36,8 @@ def _slugify(name: str) -> str:
     base = _SLUG_RE.sub("-", name.strip().lower()).strip("-._")
     if not base:
         return f"model-{uuid.uuid4().hex[:8]}"
+    if base.split(".")[0].upper() in _WINDOWS_RESERVED:
+        base = f"model-{base}"
     return base[:56]
 
 

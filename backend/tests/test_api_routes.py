@@ -266,3 +266,55 @@ class TestApiRoutes:
             assert client.get("/v1/nonexistent").status_code == 404
             assert client.get("/api/v1/nonexistent").status_code == 404
 
+    def test_cookie_csrf_cross_port_defense_and_log_export_redaction(self, tmp_path: Path) -> None:
+        script = (
+            "import sys\n"
+            "from pathlib import Path\n"
+            "cmd = sys.argv[1]\n"
+            "if cmd == 'log':\n"
+            "    out = sys.argv[sys.argv.index('-o') + 1]\n"
+            "    tok = 'hf_' + ('Z' * 24)\n"
+            "    Path(out).write_text('token=' + tok, encoding='utf-8')\n"
+            "elif cmd == 'logout':\n"
+            "    print('[colab] Logged out.')\n"
+        )
+        cli_script = tmp_path / "fake_colab_sec.py"
+        cli_script.write_text(script, encoding="utf-8")
+
+        cfg = AppConfig(root_dir=tmp_path, api_token="local-secret-token-123")
+        ctx = build_context(cfg)
+        runner = CliRunner(base_cmd=[sys.executable, str(cli_script)])
+        ctx.runner = runner
+        ctx.colab.runner = runner
+        app = create_app(cfg, custom_ctx=ctx)
+
+        with TestClient(app) as client:
+            client.cookies.set("aerolab_token", "local-secret-token-123")
+
+            # Cross-port localhost Origin must be rejected on state-changing cookie auth
+            r_cross_port = client.post(
+                "/api/v1/auth/logout",
+                headers={"Origin": "http://127.0.0.1:3000"},
+            )
+            assert r_cross_port.status_code == 403
+
+            # Cross-site Sec-Fetch-Site must be rejected on state-changing cookie auth
+            r_cross_site = client.post(
+                "/api/v1/auth/logout",
+                headers={"Sec-Fetch-Site": "cross-site"},
+            )
+            assert r_cross_site.status_code == 403
+
+            # Same-origin cookie mutation succeeds
+            r_same_origin = client.post(
+                "/api/v1/auth/logout",
+                headers={"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"},
+            )
+            assert r_same_origin.status_code == 200
+
+            # Exported log file scrubs hf_... secrets
+            r_exp = client.get("/api/v1/sessions/main-t4/log-export?fmt=txt")
+            assert r_exp.status_code == 200
+            assert "hf_" not in r_exp.text
+            assert "***REDACTED***" in r_exp.text
+

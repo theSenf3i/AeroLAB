@@ -26,7 +26,7 @@ def create_app(config: AppConfig | None = None, custom_ctx: AppContext | None = 
         app.state.ctx.auth_flow.cancel_flow()
         app.state.ctx.runner.registry.cancel_all()
 
-    app = FastAPI(title="AeroLAB Local API", version="1.0.1", lifespan=lifespan)
+    app = FastAPI(title="AeroLAB Local API", version="1.0.2", lifespan=lifespan)
 
     app.add_middleware(
         TrustedHostMiddleware,
@@ -54,8 +54,24 @@ def create_app(config: AppConfig | None = None, custom_ctx: AppContext | None = 
                 candidate = bearer or cookie_tok
                 if not candidate or not hmac.compare_digest(candidate, expected_token):
                     return JSONResponse(status_code=401, content={"detail": "Local API token missing or invalid."})
+                if not bearer and cookie_tok and request.method not in ("GET", "HEAD"):
+                    sec_fetch_site = request.headers.get("sec-fetch-site", "").strip().lower()
+                    if sec_fetch_site and sec_fetch_site not in ("same-origin", "none"):
+                        return JSONResponse(
+                            status_code=403,
+                            content={"detail": "Cross-site cookie mutation blocked."},
+                        )
+                    origin = request.headers.get("origin", "").strip().rstrip("/")
+                    host = request.headers.get("host", "").strip()
+                    if origin and host and origin not in (f"http://{host}", f"https://{host}"):
+                        return JSONResponse(
+                            status_code=403,
+                            content={"detail": "Cross-origin cookie mutation blocked."},
+                        )
             response = await call_next(request)
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault("Referrer-Policy", "no-referrer")
             return response
 
     @app.get("/api/v1/health")

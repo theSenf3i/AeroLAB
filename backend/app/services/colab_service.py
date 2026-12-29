@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import threading
 import uuid
@@ -26,6 +27,7 @@ from app.schemas import (
     UsagePoint,
     UsageResponse,
 )
+from app.services.log_service import LogStreamService, _HF_TOKEN_RE
 
 TPU_ACCELERATORS = frozenset({"V5E1", "V6E1"})
 HIGH_MEM_ONLY_ACCELERATORS = frozenset({"L4", "V5E1", "V6E1"})
@@ -65,9 +67,16 @@ class ColabCliError(RuntimeError):
 class ColabService:
     """Service layer wrapping official `colab` CLI operations."""
 
-    def __init__(self, config: AppConfig, runner: CliRunner) -> None:
+    def __init__(
+        self,
+        config: AppConfig,
+        runner: CliRunner,
+        *,
+        logs: LogStreamService | None = None,
+    ) -> None:
         self.config = config
         self.runner = runner
+        self.logs = logs
         self._lock = threading.Lock()
         self._usage_history: dict[str, list[UsagePoint]] = {}
 
@@ -100,6 +109,10 @@ class ColabService:
         self.config.ensure_dirs()
         tmp = self.config.quota_baseline_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:
+            pass
         tmp.replace(self.config.quota_baseline_path)
 
     def _update_peak_and_history(
@@ -238,6 +251,10 @@ class ColabService:
         tmp_path = self.config.data_dir / f"upload_{uuid.uuid4().hex}_{safe_name}"
         tmp_path.write_bytes(content)
         try:
+            os.chmod(tmp_path, 0o600)
+        except OSError:
+            pass
+        try:
             res = self.runner.run_command(
                 ["upload", "-s", session, str(tmp_path), remote_target],
                 stdin_text=None,
@@ -289,4 +306,13 @@ class ColabService:
         if res.returncode != 0 or not out_path.is_file():
             detail = (res.stdout + "\n" + res.stderr).strip()
             raise ColabCliError(detail or f"Falha ao exportar log de '{session}'.")
+        raw_log = out_path.read_text(encoding="utf-8", errors="replace")
+        scrubbed = self.logs._redact(raw_log) if self.logs is not None else raw_log
+        scrubbed = _HF_TOKEN_RE.sub("***REDACTED***", scrubbed)
+        if scrubbed != raw_log:
+            out_path.write_text(scrubbed, encoding="utf-8")
+        try:
+            os.chmod(out_path, 0o600)
+        except OSError:
+            pass
         return out_path
